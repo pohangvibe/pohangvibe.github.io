@@ -2,11 +2,23 @@
 <html lang="en">
 <head>
 <!-- Google tag -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PXVV9H7D"></script>
+<!-- 내 기록 빼기: 이 기기·브라우저에서 한 번 ?notrack=1 로 열면 그 뒤로 기록 안 됨, ?notrack=0 으로 열면 다시 기록 -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  (function(){
+    var off = false;
+    try {
+      var m = location.search.match(/[?&]notrack=([01])/);
+      if (m) { if (m[1] === '1') localStorage.setItem('pv_notrack', '1'); else localStorage.removeItem('pv_notrack'); }
+      off = localStorage.getItem('pv_notrack') === '1';
+    } catch (e) {}
+    if (off) return;
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PXVV9H7D';
+    document.head.appendChild(s);
+  })();
 </script>
 <!-- End Google tag -->
 <meta charset="utf-8">
@@ -572,7 +584,7 @@ function renderResult(key,mode){ mode=MODE[mode]?mode:'unsure';
   if(!/^[0-3]{4}$/.test(key)) return renderStart();
   const pick=TQ.map((q,i)=>q.options[+key[i]].id), t=typeById[Q.typeByInterest[pick[0]]]; if(!t) return renderStart();
   const typeId=t.id, style=Q.styleName[pick[1]];
-  { const ev={vibe_type:t.name,travel_style:style,transport:mode,plan:`${key}-${mode}`,source:fromQuiz?'quiz':'link'};
+  { const ev={vibe_type:t.name,travel_style:style,transport:mode,plan:`${key}-${mode}`,result_source:fromQuiz?'quiz':'link'};
     if(fromQuiz) track('quiz_complete',ev); track('result_view',ev); fromQuiz=false; }
   const c=CD.plans[CD.key[`${key}-${mode==='unsure'?'public':mode}`]]; if(!c) return renderStart();
   const stops=c.stops.map(s=>({s,p:placeById[s.place||s.food]})).filter(x=>x.p);
