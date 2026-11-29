@@ -8,7 +8,7 @@ A retro pixel-art travel-style test that plans a one-day trip in Pohang, Korea f
 
 ## Why
 
-A survey of 38 international respondents from 18 countries (November 2026) showed that the biggest difficulty in a new city is not transport, but **knowing which places are actually worth the trip** — picked by 63% of potential visitors and 73% of people living in Pohang. Interest-based itineraries were the most wanted feature (47%).
+A survey of 50 international respondents from 18 countries (November 2026) showed that the biggest difficulty in a new city is not transport, but **knowing which places are actually worth the trip** — picked by 63% of potential visitors and 73% of people living in Pohang. Interest-based itineraries were the most wanted feature (47%).
 
 This site answers that with a short test and a ready-to-follow day plan.
 
