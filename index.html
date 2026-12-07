@@ -71,7 +71,15 @@ button:focus-visible,a:focus-visible{outline:3px dashed var(--sun);outline-offse
 img{display:block}
 .game{width:100%;max-width:720px;margin:0 auto}
 .game:has(> .screen){max-width:min(880px,calc((100svh - 96px) * 4 / 3));margin-block:auto 0}
-.snd{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:15;background:var(--navy);color:#fbf5e6;
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:15;display:flex;gap:8px;align-items:stretch}
+.lsw{display:flex;align-items:stretch;background:var(--navy);color:#fbf5e6;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);min-height:36px;padding:3px}
+.lsw .globe{width:14px;height:14px;align-self:center;margin:0 6px 0 5px;image-rendering:pixelated;color:var(--sun)}
+.lsw i{width:2px;margin:4px 3px;background:rgba(251,245,230,.25)}
+.lsw button{background:none;border:0;color:rgba(251,245,230,.6);font-family:var(--f-display);font-size:12px;letter-spacing:.04em;padding:0 8px;line-height:1}
+.lsw button[lang=ko]{font-family:"Galmuri11","Noto Sans KR",var(--f-display);letter-spacing:0}
+.lsw button:hover{color:#fbf5e6}
+.lsw button[aria-pressed=true]{background:var(--sun);color:var(--ink);box-shadow:inset -2px -2px 0 #c97a17,inset 2px 2px 0 #ffd28a}
+.snd{position:static;background:var(--navy);color:#fbf5e6;
   border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--f-display);font-size:12px;letter-spacing:.04em;padding:8px 10px;min-height:36px}
 .snd[aria-pressed=false]{background:var(--card);color:var(--ink-soft)}
 .fb{display:grid;gap:10px;border:3px solid var(--ink);background:var(--card);padding:12px 14px;box-shadow:3px 3px 0 var(--ink)}
@@ -132,9 +140,6 @@ img{display:block}
 .st-sub{display:flex;flex-direction:column;align-items:center;gap:.6cqw}
 .st-sub button,.st-sub span{background:none;border:0;padding:8px 6px;color:#fbf5e6;font-family:var(--f-display);font-size:clamp(11px,1.8cqw,14px);
   letter-spacing:.06em;text-shadow:2px 2px 0 var(--ink);white-space:nowrap}
-.st-langs{display:flex;gap:1.6cqw;justify-content:center;flex-wrap:wrap}
-.st-langs .st-go[lang=ko]{font-family:"Galmuri11","Noto Sans KR",var(--f-display)}
-@media (max-width:700px){.st-langs{flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:300px}}
 html:lang(ko){--f-display:"Silkscreen","Galmuri11","Noto Sans KR",ui-monospace,monospace;--f-body:"Galmuri11","Noto Sans KR",ui-monospace,monospace}
 html:lang(ko) body{word-break:keep-all}
 html:lang(ko) .gal .side div.art::after{content:'픽셀'}
@@ -355,7 +360,11 @@ details.basics ul{margin:8px 0 2px;padding-left:18px}
 /* phone layout fix (2026-11-19) */
 @media (max-width:520px){
   body{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
-  .snd{position:absolute;font-size:10px;padding:5px 7px}
+  .hud{position:absolute;gap:6px}
+  .snd{font-size:10px;padding:5px 7px;min-height:32px}
+  .lsw{min-height:32px;padding:2px}
+  .lsw button{font-size:10px;padding:0 7px}
+  .lsw .globe{width:12px;height:12px;margin:0 4px}
   .note{border-width:22px 12px 22px 28px;padding:2px 4px 8px 6px;gap:14px}
   .tl-i{grid-template-columns:40px 1fr;gap:6px}
   .tl-t{font-size:12px}
@@ -480,6 +489,14 @@ function openFeedbackPopup(ctx){
 }
 
 
+// ---------- top-right bar: language switch + sound ----------
+let VIEW=()=>renderStart(), RELANG=false;
+const HUD=document.createElement('div'); HUD.className='hud'; document.body.appendChild(HUD);
+const LSW=document.createElement('div'); LSW.className='lsw'; LSW.setAttribute('role','group'); LSW.setAttribute('aria-label','Language / 언어'); HUD.appendChild(LSW);
+function paintLang(){ LSW.innerHTML=`<svg class="globe" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1z"/></svg><button type="button" data-setlang="en" lang="en" aria-pressed="${LANG==='en'}">EN</button><i aria-hidden="true"></i><button type="button" data-setlang="ko" lang="ko" aria-pressed="${LANG==='ko'}">한국어</button>`;
+  LSW.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const v=b.dataset.setlang; if(v===LANG) return; SND.play('pick'); setLang(v); SND.paint(); paintLang(); track('language_select',{language:v});
+    document.querySelectorAll('.overlay,.saver').forEach(o=>o.remove()); VIEW(); const n=LSW.querySelector(`[data-setlang="${v}"]`); n&&n.focus({preventScroll:true}); }); }
+paintLang();
 // ---------- sound: original chiptune made in the browser (Web Audio), no audio files ----------
 const SND=(()=>{let ctx=null,master=null,musicBus=null,on=true,timer=null,step=0,next=0,unlocked=false;
   try{on=localStorage.getItem('pv-sound')!=='off'}catch(e){}
@@ -542,7 +559,7 @@ const SND=(()=>{let ctx=null,master=null,musicBus=null,on=true,timer=null,step=0
   const set=v=>{on=v; try{localStorage.setItem('pv-sound',v?'on':'off')}catch(e){} if(master) master.gain.setTargetAtTime(v?1:0,ctx.currentTime,.03); if(v) startMusic(); paint();};
   const btn=document.createElement('button'); btn.className='snd'; btn.type='button';
   const paint=()=>{btn.innerHTML=on?L('♪ SOUND ON','♪ 소리 켜짐'):L('♪ SOUND OFF','♪ 소리 꺼짐'); btn.setAttribute('aria-pressed',String(on)); btn.setAttribute('aria-label',on?L('Turn sound off','소리 끄기'):L('Turn sound on','소리 켜기'));};
-  btn.onclick=()=>{set(!on); if(on) play('click');}; paint(); document.body.appendChild(btn);
+  btn.onclick=()=>{set(!on); if(on) play('click');}; paint(); HUD.appendChild(btn);
   document.addEventListener('visibilitychange',()=>{if(!ctx) return; document.hidden?ctx.suspend():(on&&ctx.resume());});
   return {play,startMusic,paint,get on(){return on}};})();
 
@@ -557,10 +574,7 @@ function renderStart(){
     <div class="st-panel">
       <p class="st-kicker" aria-hidden="true">WHAT'S YOUR POHANG VIBE?</p>
       <p class="st-text">${L('A new city, a new story.<br>What kind of Pohang will you find?','새로운 도시, 새로운 이야기.<br>당신은 어떤 포항을 만나게 될까요?')}</p>
-      <div class="st-langs" role="group" aria-label="Choose a language and start / 언어를 고르고 시작하세요">
-        <button class="st-go" id="go" data-lang="en" lang="en">&gt; START IN ENGLISH</button>
-        <button class="st-go" data-lang="ko" lang="ko">&gt; 한국어로 시작하기</button>
-      </div>
+      <button class="st-go fit" id="go">&gt; ${L('START MY JOURNEY','여행 시작하기')}</button>
       <div class="st-sub"><button id="ab" aria-expanded="false">${L('ABOUT THIS GAME','이 게임 소개')}</button></div>
     </div>
     <div class="about" id="about" hidden>${L(`<p>Answer ${Q.questions.length} quick questions and get the Pohang trip that fits you, with bus routes, costs and Korean phrases for every stop.</p>
@@ -569,10 +583,8 @@ function renderStart(){
       <p>모든 코스는 포항역에서 출발해 포항역으로 돌아와요. 이동 시간은 실제 버스·자동차 경로 데이터로 계산했고, 식당은 모두 카카오맵 리뷰 30개 이상·평점 3.5점 이상인 곳만 골랐어요. 2026년 11월 기준.</p>`)}
       <button class="ghost" id="abx">${L('CLOSE','닫기')}</button></div>
   </section>`;
-  app.querySelectorAll('.st-langs [data-lang]').forEach(b=>b.onclick=()=>{ const v=b.dataset.lang; if(v!==LANG){ setLang(v); SND.paint(); }
-    track('language_select',{language:v}); answers={};SND.play('click');SND.startMusic();track('quiz_start',{language:LANG});renderQ(0)});
-  // 지난번에 고른 언어 버튼을 앞에 강조
-  { const last=app.querySelector(`.st-langs [data-lang="${LANG}"]`); last&&last.classList.add('last'); }
+  VIEW=()=>renderStart();
+  $('go').onclick=()=>{answers={};SND.play('click');SND.startMusic();track('quiz_start',{language:LANG});renderQ(0)};
   const tog=()=>{SND.play('click');$('about').hidden=!$('about').hidden;$('ab').setAttribute('aria-expanded',String(!$('about').hidden))};
   $('ab').onclick=tog; $('abx').onclick=tog;
   fitAll();
@@ -586,6 +598,7 @@ addEventListener('resize',()=>{if(app.querySelector('.fit')) fitAll();});
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{if(app.querySelector('.fit')) fitAll();});
 
 function renderQ(i){
+  VIEW=()=>renderQ(i);
   const q0=Q.questions[i], q=QL(q0,i), n=Q.questions.length;
   app.innerHTML=`<section class="screen grow" style="background-image:${url(SCENE[q.scene]||'bg_ocean')}" aria-label="${L(`Question ${i+1} of ${n}`,`질문 ${i+1}/${n}`)}">
 
@@ -620,12 +633,12 @@ const SH='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" 
 const MODE_={public:{label:'By bus',ko:'버스로',rural:false},car:{label:'By car',ko:'자동차로',rural:true},taxi:{label:'By taxi',ko:'택시로',rural:true},unsure:{label:'Bus, with taxi options',ko:'버스로(택시 대안 포함)',rural:false}};
 const MODE=new Proxy(MODE_,{get:(o,k)=>o[k]&&{...o[k],label:isKo()?o[k].ko:o[k].label}});
 function legText(m,mode){ if(!m) return ''; return mode==='unsure'&&m.taxi?`${trMove(m.text)} — ${L('or','또는')} ${trMove(m.taxi)}`:trMove(m.text); }
-function renderResult(key,mode){ mode=MODE[mode]?mode:'unsure';
+function renderResult(key,mode){ mode=MODE[mode]?mode:'unsure'; VIEW=()=>{fromQuiz=false; RELANG=true; renderResult(key,mode); RELANG=false;};
   if(!/^[0-3]{4}$/.test(key)) return renderStart();
   const pick=TQ.map((q,i)=>q.options[+key[i]].id), tEn=typeById[Q.typeByInterest[pick[0]]]; if(!tEn) return renderStart();
   const t=TT(tEn), typeId=t.id, style=QT('styleName',pick[1]);
   { const ev={vibe_type:tEn.name,travel_style:Q.styleName[pick[1]],transport:mode,plan:`${key}-${mode}`,result_source:fromQuiz?'quiz':'link',language:LANG};
-    if(fromQuiz) track('quiz_complete',ev); track('result_view',ev); fromQuiz=false; }
+    if(!RELANG){ if(fromQuiz) track('quiz_complete',ev); track('result_view',ev); } fromQuiz=false; }
   const c=CD.plans[CD.key[`${key}-${mode==='unsure'?'public':mode}`]]; if(!c) return renderStart();
   const stops=c.stops.map(s=>({s:{...s,note:s.note&&trMove(s.note)},p:PL(s.place||s.food)})).filter(x=>x.p);
   const inRoute=new Set(stops.map(x=>x.p.id)), RURAL=['igari','naeyeonsan','gongjin-market','yeonorang'], qi=+key[0],
