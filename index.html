@@ -139,6 +139,10 @@ html:lang(ko){--f-display:"Silkscreen","Galmuri11","Noto Sans KR",ui-monospace,m
 html:lang(ko) body{word-break:keep-all}
 html:lang(ko) .gal .side div.art::after{content:'픽셀'}
 html:lang(ko) .gal .side div.ph::after{content:'실제 사진'}
+.lang-pick{display:flex;gap:2.4cqw;justify-content:center;flex-wrap:wrap}
+.lang-pick .st-go{min-width:13em;text-align:center}
+.lang-pick .st-go small{display:block;font-size:.62em;font-weight:400;opacity:.75;margin-top:.25em;font-family:var(--f-body)}
+@media (max-width:700px){.lang-pick{gap:12px;flex-direction:column;align-items:stretch;width:100%;max-width:320px}.lang-pick .st-go{min-width:0}}
 .about{position:absolute;inset:auto 4% 4% 4%;background:var(--card);border:3px solid var(--ink);padding:12px 14px;font-size:14px;z-index:3;box-shadow:4px 4px 0 var(--ink);max-height:92%;overflow:auto}
 .about p{margin:0 0 8px}
 @container (max-width:560px){
@@ -391,6 +395,7 @@ const placeById=Object.assign(Object.fromEntries(PLACES.map(p=>[p.id,p])),FOOD),
 const app=document.getElementById('app'); const $=id=>document.getElementById(id);
 // ---------- language: English (default) / 한국어 ----------
 const KO=J('d-ko');
+let LANG_CHOSEN=(()=>{ try{ return /[?&]lang=(en|ko)/.test(location.search)||!!localStorage.getItem('pv-lang'); }catch(e){ return true; } })();
 let LANG=(()=>{ try{ const m=location.search.match(/[?&]lang=(en|ko)/); if(m) return m[1]; const v=localStorage.getItem('pv-lang'); if(v==='en'||v==='ko') return v; }catch(e){} return 'en'; })();
 const isKo=()=>LANG==='ko';
 const L=(en,ko)=>isKo()?ko:en;
@@ -547,6 +552,26 @@ const SND=(()=>{let ctx=null,master=null,musicBus=null,on=true,timer=null,step=0
   return {play,startMusic,paint,get on(){return on}};})();
 
 
+// 첫 방문: 언어를 먼저 고르는 화면
+function renderLang(){
+  app.innerHTML=`<section class="screen start" aria-label="Choose your language / 언어 선택">
+    <div class="scene" style="background-image:${url('bg_start')}">
+      <span class="traveler" style="background-image:${url('c_back_view')}" aria-hidden="true"></span>
+      <div class="art"><div class="sign-a" aria-hidden="true"><span class="fit">✦ WELCOME TO ✦</span></div>
+      <h1 class="sign-b"><strong class="fit">POHANG</strong><span class="fit">WHAT'S YOUR POHANG VIBE?</span></h1></div>
+    </div>
+    <div class="st-panel">
+      <p class="st-kicker" aria-hidden="true">WHAT'S YOUR POHANG VIBE?</p>
+      <p class="st-text">Choose your language<br><span lang="ko">언어를 선택하세요</span></p>
+      <div class="lang-pick" role="group" aria-label="Language / 언어">
+        <button class="st-go" data-pick="en" lang="en">&gt; ENGLISH<small>Start in English</small></button>
+        <button class="st-go" data-pick="ko" lang="ko">&gt; 한국어<small>한국어로 시작하기</small></button>
+      </div>
+    </div>
+  </section>`;
+  app.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ const v=b.dataset.pick; SND.play('pick'); setLang(v); LANG_CHOSEN=true; SND.paint(); track('language_select',{language:v,from:'first_visit'}); renderStart(); const g=$('go'); g&&g.focus({preventScroll:true}); });
+  fitAll();
+}
 function renderStart(){
   app.innerHTML=`<section class="screen start" aria-label="${L('Welcome to Pohang','포항에 오신 걸 환영해요')}">
     <div class="scene" style="background-image:${url('bg_start')}">
@@ -804,7 +829,7 @@ function openPlace(id){
 
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href]'); if(!a) return; const m=/kakao/i.test(a.href)?'kakao':/naver/i.test(a.href)?'naver':/google\.[a-z.]+\/maps/i.test(a.href)?'google':null;
   if(m){ const t=document.querySelector('.modal h2'); track('map_click',{map:m,item_name:t?t.textContent.trim():''}); } },true);
-function boot(){const m=location.hash.slice(1).match(/^([0-3]{4})-(public|car|taxi|unsure)$/); if(m) renderResult(m[1],m[2]); else renderStart();}
+function boot(){const m=location.hash.slice(1).match(/^([0-3]{4})-(public|car|taxi|unsure)$/); if(m) renderResult(m[1],m[2]); else if(!LANG_CHOSEN) renderLang(); else renderStart();}
 window.addEventListener('hashchange',boot); boot();
 })();
 </script>
