@@ -132,23 +132,13 @@ img{display:block}
 .st-sub{display:flex;flex-direction:column;align-items:center;gap:.6cqw}
 .st-sub button,.st-sub span{background:none;border:0;padding:8px 6px;color:#fbf5e6;font-family:var(--f-display);font-size:clamp(11px,1.8cqw,14px);
   letter-spacing:.06em;text-shadow:2px 2px 0 var(--ink);white-space:nowrap}
-.lang{display:inline-flex;align-items:center;gap:.2em;white-space:nowrap}
-.st-sub .lang button{padding-inline:.35em;opacity:.65;text-decoration:none}
-.st-sub .lang button[aria-pressed=true]{opacity:1;color:var(--sun);text-decoration:underline;text-underline-offset:3px}
+.st-langs{display:flex;gap:1.6cqw;justify-content:center;flex-wrap:wrap}
+.st-langs .st-go[lang=ko]{font-family:"Galmuri11","Noto Sans KR",var(--f-display)}
+@media (max-width:700px){.st-langs{flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:300px}}
 html:lang(ko){--f-display:"Silkscreen","Galmuri11","Noto Sans KR",ui-monospace,monospace;--f-body:"Galmuri11","Noto Sans KR",ui-monospace,monospace}
 html:lang(ko) body{word-break:keep-all}
 html:lang(ko) .gal .side div.art::after{content:'픽셀'}
 html:lang(ko) .gal .side div.ph::after{content:'실제 사진'}
-.langsel .prog{justify-content:center}
-@media (max-width:700px){.langsel .prog{margin-top:44px}.langsel .ls-h{font-size:13px}}
-.langsel .ls-h{font-family:var(--f-display);font-weight:700;font-size:clamp(13px,3cqw,18px);letter-spacing:.06em;color:var(--sun);background:var(--navy);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 14px;text-shadow:none}
-.langsel .ls-h span{font-family:"Galmuri11","Noto Sans KR",sans-serif;font-weight:400;color:#fbf5e6}
-.langsel .dialog p b{display:block;margin-top:.35em;font-weight:700}
-.langsel .dialog p span{font-family:"Galmuri11","Noto Sans KR",var(--f-body)}
-.langsel .ls-ic{display:grid;place-items:center;background:var(--navy);color:var(--sun);font-family:var(--f-display);font-weight:700;font-size:clamp(14px,3.6cqw,20px);border:2px solid var(--ink)}
-.langsel [lang=ko] b,.langsel [lang=ko] small,.langsel .ls-ic{font-family:"Galmuri11","Noto Sans KR",var(--f-display)}
-.langsel .choice b{font-size:clamp(15px,3.8cqw,20px);font-weight:700}
-.langsel .ls-foot{margin:auto auto 0;text-align:center;background:rgba(31,43,82,.85);padding:6px 12px;border:2px solid var(--ink);font-size:clamp(11px,2.4cqw,13px);color:#fbf5e6;text-shadow:1px 1px 0 var(--ink),-1px -1px 0 var(--ink)}
 .about{position:absolute;inset:auto 4% 4% 4%;background:var(--card);border:3px solid var(--ink);padding:12px 14px;font-size:14px;z-index:3;box-shadow:4px 4px 0 var(--ink);max-height:92%;overflow:auto}
 .about p{margin:0 0 8px}
 @container (max-width:560px){
@@ -401,7 +391,6 @@ const placeById=Object.assign(Object.fromEntries(PLACES.map(p=>[p.id,p])),FOOD),
 const app=document.getElementById('app'); const $=id=>document.getElementById(id);
 // ---------- language: English (default) / 한국어 ----------
 const KO=J('d-ko');
-let LANG_CHOSEN=(()=>{ try{ return /[?&]lang=(en|ko)/.test(location.search)||!!localStorage.getItem('pv-lang'); }catch(e){ return true; } })();
 let LANG=(()=>{ try{ const m=location.search.match(/[?&]lang=(en|ko)/); if(m) return m[1]; const v=localStorage.getItem('pv-lang'); if(v==='en'||v==='ko') return v; }catch(e){} return 'en'; })();
 const isKo=()=>LANG==='ko';
 const L=(en,ko)=>isKo()?ko:en;
@@ -558,26 +547,6 @@ const SND=(()=>{let ctx=null,master=null,musicBus=null,on=true,timer=null,step=0
   return {play,startMusic,paint,get on(){return on}};})();
 
 
-// 첫 방문: 언어를 먼저 고르는 화면 (질문 화면과 같은 게임 대화창 형식)
-function renderLang(){
-  app.innerHTML=`<section class="screen grow langsel" style="background-image:${url('bg_ocean')}" aria-label="Choose your language / 언어 선택">
-    <div class="q-frame"><div class="q-wrap">
-      <div class="prog"><span class="ls-h">✦ SELECT LANGUAGE <span lang="ko">· 언어 선택</span> ✦</span></div>
-      <div class="dialog"><span class="avatar" id="av" style="background-image:${url('c_guide_smiling')}" aria-hidden="true"></span><p>Hi, traveler! Welcome to Pohang.
-<span lang="ko">안녕하세요! 포항에 오신 걸 환영해요.</span>
-<b>Which language do you want to play in?</b></p></div>
-      <div class="choices">
-        <button class="choice" data-pick="en" lang="en"><span class="ic ls-ic" aria-hidden="true">EN</span><span><b>English</b><small>Play in English</small></span>${CURSOR}</button>
-        <button class="choice" data-pick="ko" lang="ko"><span class="ic ls-ic" aria-hidden="true">가</span><span><b>한국어</b><small>한국어로 플레이하기</small></span>${CURSOR}</button>
-      </div>
-      <p class="ls-foot">You can change this later on the start screen · <span lang="ko">시작 화면에서 언제든 바꿀 수 있어요</span></p>
-    </div></div></section>`;
-  let busy=false;
-  app.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ if(busy) return; busy=true; const v=b.dataset.pick;
-    SND.play('pick'); b.classList.add('picked'); $('av').style.backgroundImage=url('c_guide_excited');
-    setLang(v); LANG_CHOSEN=true; SND.paint(); track('language_select',{language:v,from:'first_visit'});
-    setTimeout(()=>{ renderStart(); const g=$('go'); g&&g.focus({preventScroll:true}); }, matchMedia('(prefers-reduced-motion: reduce)').matches?0:320); });
-}
 function renderStart(){
   app.innerHTML=`<section class="screen start" aria-label="${L('Welcome to Pohang','포항에 오신 걸 환영해요')}">
     <div class="scene" style="background-image:${url('bg_start')}">
@@ -588,8 +557,11 @@ function renderStart(){
     <div class="st-panel">
       <p class="st-kicker" aria-hidden="true">WHAT'S YOUR POHANG VIBE?</p>
       <p class="st-text">${L('A new city, a new story.<br>What kind of Pohang will you find?','새로운 도시, 새로운 이야기.<br>당신은 어떤 포항을 만나게 될까요?')}</p>
-      <button class="st-go fit" id="go">&gt; ${L('START MY JOURNEY','여행 시작하기')}</button>
-      <div class="st-sub"><button id="ab" aria-expanded="false">${L('ABOUT THIS GAME','이 게임 소개')}</button><span class="lang" role="group" aria-label="Language / 언어">LANGUAGE :<button type="button" data-lang="en" aria-pressed="${!isKo()}" lang="en">EN</button>|<button type="button" data-lang="ko" aria-pressed="${isKo()}" lang="ko">한국어</button></span></div>
+      <div class="st-langs" role="group" aria-label="Choose a language and start / 언어를 고르고 시작하세요">
+        <button class="st-go" id="go" data-lang="en" lang="en">&gt; START IN ENGLISH</button>
+        <button class="st-go" data-lang="ko" lang="ko">&gt; 한국어로 시작하기</button>
+      </div>
+      <div class="st-sub"><button id="ab" aria-expanded="false">${L('ABOUT THIS GAME','이 게임 소개')}</button></div>
     </div>
     <div class="about" id="about" hidden>${L(`<p>Answer ${Q.questions.length} quick questions and get the Pohang trip that fits you, with bus routes, costs and Korean phrases for every stop.</p>
       <p>Every plan starts and ends at Pohang Station. Travel times come from real bus and driving route data, and every restaurant has 30+ reviews and a 3.5+ rating on Kakao Map. Checked November 2026.</p>`,
@@ -597,10 +569,12 @@ function renderStart(){
       <p>모든 코스는 포항역에서 출발해 포항역으로 돌아와요. 이동 시간은 실제 버스·자동차 경로 데이터로 계산했고, 식당은 모두 카카오맵 리뷰 30개 이상·평점 3.5점 이상인 곳만 골랐어요. 2026년 11월 기준.</p>`)}
       <button class="ghost" id="abx">${L('CLOSE','닫기')}</button></div>
   </section>`;
-  $('go').onclick=()=>{answers={};SND.play('click');SND.startMusic();track('quiz_start',{language:LANG});renderQ(0)};
+  app.querySelectorAll('.st-langs [data-lang]').forEach(b=>b.onclick=()=>{ const v=b.dataset.lang; if(v!==LANG){ setLang(v); SND.paint(); }
+    track('language_select',{language:v}); answers={};SND.play('click');SND.startMusic();track('quiz_start',{language:LANG});renderQ(0)});
+  // 지난번에 고른 언어 버튼을 앞에 강조
+  { const last=app.querySelector(`.st-langs [data-lang="${LANG}"]`); last&&last.classList.add('last'); }
   const tog=()=>{SND.play('click');$('about').hidden=!$('about').hidden;$('ab').setAttribute('aria-expanded',String(!$('about').hidden))};
   $('ab').onclick=tog; $('abx').onclick=tog;
-  app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ const v=b.dataset.lang; if(v===LANG) return; SND.play('pick'); setLang(v); SND.paint(); track('language_select',{language:v}); renderStart(); const n=app.querySelector(`[data-lang="${v}"]`); n&&n.focus(); });
   fitAll();
 }
 // 글꼴이 늦게 오거나 화면이 좁아도 글자가 상자를 넘지 않게 크기를 줄인다
@@ -835,7 +809,7 @@ function openPlace(id){
 
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href]'); if(!a) return; const m=/kakao/i.test(a.href)?'kakao':/naver/i.test(a.href)?'naver':/google\.[a-z.]+\/maps/i.test(a.href)?'google':null;
   if(m){ const t=document.querySelector('.modal h2'); track('map_click',{map:m,item_name:t?t.textContent.trim():''}); } },true);
-function boot(){const m=location.hash.slice(1).match(/^([0-3]{4})-(public|car|taxi|unsure)$/); if(m) renderResult(m[1],m[2]); else if(!LANG_CHOSEN) renderLang(); else renderStart();}
+function boot(){const m=location.hash.slice(1).match(/^([0-3]{4})-(public|car|taxi|unsure)$/); if(m) renderResult(m[1],m[2]); else renderStart();}
 window.addEventListener('hashchange',boot); boot();
 })();
 </script>
